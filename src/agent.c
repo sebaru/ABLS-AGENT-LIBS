@@ -307,10 +307,11 @@
         }
 
        if (!Json_has_member( agent->local_config, "server_uuid" ))
-        { Info( __func__, agent_classe, NULL, LOG_CRIT, "There is no 'server_uuid', creating one." );
+        { Info( __func__, agent_classe, NULL, LOG_NOTICE, "There is no 'server_uuid', creating one." );
           gchar server_uuid[37];  /* UUID is 36 characters + null terminator */
           UUID_New ( (gchar *)&server_uuid );
           Json_add_string ( agent->local_config, "server_uuid", server_uuid );
+          Json_write_to_file ( Json_get_string ( agent->local_config, "config_file" ), agent->local_config ); /* Save the updated config with the new server_uuid */
         }
 
        if (!Json_has_member( agent->local_config, "domain_uuid" ))
@@ -341,7 +342,7 @@
         }
      }
 /*--------------------------------------------------- Sauvegarde de la conf --------------------------------------------------*/
-    if (Json_get_bool ( agent->local_config, "save" ))
+    if (Json_has_member ( agent->local_config, "save" ) && Json_get_bool ( agent->local_config, "save" ))
      { if (getuid() != 0)                                                                      /* Must be root to save config */
         { printf ( "Must be root to save config to %s.\n", config_file_with_tech_id );
           Agent_end_with_code ( agent, EXIT_FAILURE );
