@@ -80,6 +80,22 @@ target_link_libraries(abls-agent-libs PRIVATE
   ${ABLS_LIBS_LIBRARIES}
 )
 
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(agent-config-test tests/agent-config.c)
+  set_target_properties(agent-config-test PROPERTIES ENABLE_EXPORTS ON)
+  target_include_directories(agent-config-test PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${GLIB_INCLUDE_DIRS}
+    ${JSON_GLIB_INCLUDE_DIRS}
+    ${ABLS_LIBS_INCLUDE_DIRS}
+  )
+  target_link_libraries(agent-config-test PRIVATE
+    abls-agent-libs ${ABLS_LIBS_LIBRARIES} ${GLIB_LIBRARIES} ${JSON_GLIB_LIBRARIES} ${CMAKE_DL_LIBS}
+  )
+  add_test(NAME agent-config COMMAND agent-config-test)
+endif()
+
 install(TARGETS abls-agent-libs
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} COMPONENT runtime
   PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/abls-agent-libs COMPONENT devel
